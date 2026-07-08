@@ -6,7 +6,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>徐胖胖</title>
+  <title>徐胖胖1</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Free HTML5 Template by FREEHTML5.CO" />
   <meta name="keywords" content="free html5, free template, free bootstrap, html5, css3, mobile first, responsive" />
@@ -562,12 +562,12 @@
 
   //相识
   var date_known = '2020-05-16 01:00:00';
-	 var date_love = '2020-05-16 01:00:00';
+  var date_love = '2020-05-16 01:00:00';
   //相爱
   const fixedDate = new Date('2023-01-01');
   fixedDate.setHours(0, 0, 0, 0); // 清除时间部分
   var toPn = "15210011497";
-  var vip = "XXXX";
+  var vip = "XXX";
   var acceptText = "接受表白";
   var refuseText = "再点一下，谢谢配合";
   var enterTime = new Date();
@@ -580,23 +580,7 @@
   date_love = date_love.substring(0,19);
   date_love = date_love.replace(/-/g,'/');
   var date_l = new Date(date_love)
-	
-function updateDays() {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0); // 今天午夜
 
-            // 计算差值
-            const timeDiff = today - fixedDate;
-            const daysDiff = Math.floor(timeDiff / (1000 * 3600 * 24));
-
-            // 显示结果
-            document.getElementById('result').textContent = 
-                `${daysDiff} 天`;
-        };
-	 // 页面加载立即计算
-        window.onload = updateDays;
-        // 每天自动更新（可选）
-        setInterval(updateDays, 1000 * 60 * 60); // 每小时检查一次
 
 
   // default example
@@ -604,9 +588,8 @@ function updateDays() {
     year: date_k.getFullYear(),
     month: date_k.getMonth(),
     day: date_k.getDate(),
-    enableUtc: false
-  });
 
+  });
   app(date_l);
 
 
