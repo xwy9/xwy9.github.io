@@ -112,7 +112,6 @@ tickCountdown(); setInterval(tickCountdown,1000);
     <div class="cal-lucky"><b>黄道吉日</b><i>值神 青龙</i><i>收日</i><i>钗钏金</i></div>
     <div class="cal-yj">
       <p><b>宜</b><span>嫁娶 纳采 订盟 祭祀 冠笄 裁衣 会亲友</span></p>
-      // <p class="ji"><b>忌</b><span>开市 安床 安葬 修坟</span></p>
     </div>
     <div class="cal-meta"><span>丙午年 · 辛丑月 · 庚戌日</span><span>冲龙煞北</span></div>
     <div class="cal-shichen">吉时 · 寅 辰 巳 申 酉 亥</div>
