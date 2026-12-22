@@ -128,10 +128,9 @@ const storyArt = [
   'linear-gradient(120deg,#F3C9C0,#A8232A)',
   'linear-gradient(120deg,#FBEBCB,#D8B45C)'
 ];
-let localPhotos=[], lbPhotos=[];
+let localPhotos=[];
 const localPhotoURLs=new Map();
 function renderTimeline(){
-  lbPhotos=[];
   $('#timeline').innerHTML = CONFIG.story.map((it,i)=>{
     const local=localPhotos.filter(p=>p.chapter===i).map(p=>({src:localPhotoURLs.get(p.id),id:p.id}));
     const fixed=(it.photos||[]).filter(Boolean).map(p=>{
@@ -140,13 +139,13 @@ function renderTimeline(){
     });
     const shots=[...fixed,...local];
     const n=shots.length, title=it.title.replace(/\s+/g,'');
+    /* ★ 照片仅作静态展示：用 div 而非 button，不带 data-lb，不响应点击放大 */
     const btn=(p,k,extra='')=>{
-      const lb=lbPhotos.push({src:p.src,cap:title+' · 第 '+(k+1)+' 张'})-1;
-      return `<button type="button" class="story-photo ${extra}" data-lb="${lb}" aria-label="查看${esc(title)}第${k+1}张照片">
+      return `<div class="story-photo ${extra}">
         <img src="${esc(p.src)}" alt="${esc(CONFIG.groom)}与${esc(CONFIG.bride)} · ${esc(title)}" loading="lazy">
         ${extra.includes('story-hero')?`<span class="photo-count">${String(k+1).padStart(2,'0')} / ${String(n).padStart(2,'0')}</span>`:''}
         ${p.id?`<span class="story-del" data-del="${esc(p.id)}" role="button" tabindex="0" aria-label="删除这张照片">×</span>`:''}
-      </button>`;
+      </div>`;
     };
     let media='', mode=it.layout||'';
     if(mode==='quad' && n!==4) mode='';
@@ -246,8 +245,7 @@ $('#timeline').addEventListener('click',e=>{
     localPhotos=localPhotos.filter(p=>p.id!==id); renderTimeline(); toast('照片已删除');
     return;
   }
-  const ph=e.target.closest('.story-photo');
-  if(ph) openLB(+ph.dataset.lb);
+  /* ★ 已移除点击照片打开详情：.story-photo 仅为静态展示 */
 });
 $('#timeline').addEventListener('keydown',e=>{
   const del=e.target.closest('.story-del');
@@ -341,30 +339,9 @@ function artSVG(a,idx){
 }
 
 /* ============================================================
-   8. 故事照片灯箱
+   8. 故事照片灯箱 —— 已整体移除
+   ★ 所有照片不允许点开看详情：无灯箱 DOM、无 openLB、无点击/触摸/键盘入口
    ============================================================ */
-let lbIndex=0;
-function openLB(n){
-  if(!lbPhotos.length) return;
-  lbIndex=(n+lbPhotos.length)%lbPhotos.length;
-  const item=lbPhotos[lbIndex], img=$('#lbImg');
-  img.style.animation='none'; void img.offsetWidth; img.style.animation='';
-  img.src=item.src; img.alt=item.cap;
-  img.style.cssText='max-width:100%;width:auto;max-height:66vh;border-radius:12px;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:zoomIn .45s cubic-bezier(.2,.8,.3,1)';
-  $('#lbCap').textContent=item.cap;
-  $('#lbCnt').textContent=(lbIndex+1)+' / '+lbPhotos.length;
-  $('#lightbox').classList.add('on');
-}
-$('#lbPrev').onclick=()=>openLB(lbIndex-1);
-$('#lbNext').onclick=()=>openLB(lbIndex+1);
-$('#lbClose').onclick=()=>$('#lightbox').classList.remove('on');
-$('#lightbox').addEventListener('click',e=>{ if(e.target.id==='lightbox') $('#lightbox').classList.remove('on'); });
-let touchX=0;
-$('#lightbox').addEventListener('touchstart',e=>touchX=e.touches[0].clientX,{passive:true});
-$('#lightbox').addEventListener('touchend',e=>{
-  const d=e.changedTouches[0].clientX-touchX;
-  if(Math.abs(d)>40) openLB(lbIndex+(d<0?1:-1));
-});
 
 /* ============================================================
    9. 微电影 / 照片电影
@@ -624,7 +601,6 @@ const AutoScroll=(()=>{
   function isBusy(){
     const ae=document.activeElement;
     if(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true;
-    if($('#lightbox').classList.contains('on')) return true;
     return false;
   }
   function frame(now){
@@ -697,10 +673,4 @@ addEventListener('scroll',()=>{
   $('#progress').style.width=(max>0?scrollY/max*100:0)+'%';
 },{passive:true});
 
-// 键盘：左右切换灯箱，Esc 关闭
-addEventListener('keydown',e=>{
-  if(!$('#lightbox').classList.contains('on')) return;
-  if(e.key==='ArrowLeft') openLB(lbIndex-1);
-  if(e.key==='ArrowRight') openLB(lbIndex+1);
-  if(e.key==='Escape') $('#lightbox').classList.remove('on');
-});
+/* ★ 键盘灯箱切换已移除（不允许点开照片详情） */
