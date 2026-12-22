@@ -113,7 +113,7 @@
       <div class="sect-en reveal">FROM HELLO TO FOREVER</div>
       <div class="divider reveal"><i></i><b></b><i></i></div>
       <div class="timeline" id="timeline"></div>
-      <div class="story-tip reveal">轻触照片可放大 · 支持左右滑动浏览</div>
+      <!-- ★ 已禁用照片详情：照片仅作静态展示，不再支持点击放大 / 左右滑动查看 -->
     </section>
 
     <!-- 微电影 -->
@@ -133,14 +133,14 @@
      ============================================================ -->
 <video id="wVideo" src="assets/video/wedding.mp4" playsinline webkit-playsinline x5-playsinline loop controls preload="none"></video>
           <div id="filmFallback"></div>
-          <div class="play-cover" id="playCover" role="button" tabindex="0" aria-label="播放微电影">
+          <div class="play-cover" id="playCover" role="button" tabindex="0" aria-label="播放微动漫">
             <div class="play-btn">▶</div>
             <p>点 击 播 放</p>
-            <small>一段关于我们的小影片</small>
+            <small>一段关于我们的小动漫</small>
           </div>
           <div class="film-loading" id="filmLoading" aria-hidden="true"><i></i><span>影 片 加 载 中</span></div>
         </div>
-        <div class="video-note" id="filmNote">点击播放微电影 · 支持全屏观看</div>
+        <div class="video-note" id="filmNote">点击播放微动漫 · 支持全屏观看</div>
       </div>
     </section>
 
@@ -210,14 +210,7 @@
 
 <!-- 侧边导航 -->
 <div id="dots"></div>
-<div id="lightbox">
-  <img id="lbImg" alt="">
-  <div id="lbCap"></div>
-  <div class="lb-ctrl">
-    <button id="lbPrev">‹</button><span class="cnt" id="lbCnt"></span><button id="lbNext">›</button>
-    <button id="lbClose">✕</button>
-  </div>
-</div>
+<!-- 照片灯箱已移除：所有照片不允许点开看详情 -->
 <div id="toast"></div>
 
 <!-- ============================================================
