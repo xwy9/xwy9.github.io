@@ -49,9 +49,9 @@ const fmt = n => String(n).padStart(2,'0');
    4. 文案填充
    ============================================================ */
 $('#gateDate').textContent = CONFIG.dateText.replace(/（.*?）/,'');
-$('#gateNames').textContent = CONFIG.groom+' & '+CONFIG.bride+' 敬邀';
-$('#cGroom').textContent = CONFIG.groom;
-$('#cBride').textContent = CONFIG.bride;
+$('#gateNames').textContent = '新郎：'+CONFIG.groom+' & 新娘：'+CONFIG.bride+' 敬邀';
+$('#cGroom').innerHTML = '<em>新郎：</em>'+esc(CONFIG.groom);
+$('#cBride').innerHTML = '<em>新娘：</em>'+esc(CONFIG.bride);
 $('#cDate').textContent = CONFIG.dateText;
 $('#cLunar').textContent = CONFIG.lunar;
 $('#lDate').textContent = CONFIG.dateText;
@@ -61,6 +61,10 @@ $('#endSign').textContent = CONFIG.groom+' & '+CONFIG.bride+' · '+CONFIG.dateTe
 $('#venueName').textContent = CONFIG.venue;
 $('#venueAddr').innerHTML = esc(CONFIG.address).replace(/·/g,'<br>');
 $('#mapLabel').textContent = CONFIG.hall;
+/* 联系方式（与 config.js 联动；页面不展示号码，仅弹框展示） */
+const gp = CONFIG.groomPhone || '', bp = CONFIG.bridePhone || '';
+$('#cContactGroom').textContent = CONFIG.groom;
+$('#cContactBride').textContent = CONFIG.bride;
 /* ============================================================
    5. 倒计时
    ============================================================ */
@@ -119,14 +123,13 @@ tickCountdown(); setInterval(tickCountdown,1000);
 })();
 
 /* ============================================================
-   6. 故事时间轴
+   6. 故事时间轴 · 「纱影叠光」五章版式（最终版）
+   ★★★ 替换照片方式 ★★★
+     照片统一放在 assets/img/，按「主题-序号」命名；
+     只需改 js/config.js 中 CONFIG.story[i].photos 的文件名与顺序即可，
+     第 1 张为主图，其余按版面分组依次排布，无需改本文件。
+     故事正文走 config.js 的 text / sub，横排显示在章节标题下。
    ============================================================ */
-const storyArt = [
-  'linear-gradient(120deg,#F6D9C6,#E8A79A)',
-  'linear-gradient(120deg,#EFE0BE,#C9A24A)',
-  'linear-gradient(120deg,#F3C9C0,#A8232A)',
-  'linear-gradient(120deg,#FBEBCB,#D8B45C)'
-];
 let localPhotos=[];
 const localPhotoURLs=new Map();
 function renderTimeline(){
@@ -136,56 +139,79 @@ function renderTimeline(){
       const key=String(p);
       return {src:EMBEDDED_PHOTOS[key]||key,id:''};
     });
-    const shots=[...fixed,...local];
-    const n=shots.length, title=it.title.replace(/\s+/g,'');
-    /* ★ 照片仅作静态展示：用 div 而非 button，不带 data-lb，不响应点击放大 */
-    const btn=(p,k,extra='')=>{
-      return `<div class="story-photo ${extra}">
-        <img src="${esc(p.src)}" alt="${esc(CONFIG.groom)}与${esc(CONFIG.bride)} · ${esc(title)}" loading="lazy">
-        ${extra.includes('story-hero')?`<span class="photo-count">${String(k+1).padStart(2,'0')} / ${String(n).padStart(2,'0')}</span>`:''}
-        ${p.id?`<span class="story-del" data-del="${esc(p.id)}" role="button" tabindex="0" aria-label="删除这张照片">×</span>`:''}
-      </div>`;
-    };
-    let media='', mode=it.layout||'';
-    if(mode==='quad' && n!==4) mode='';
-    if(mode==='duo-triptych' && n!==5) mode='';
-    if(mode==='hero-columns' && n!==8) mode='';
-    if(mode==='hero-quad' && n!==5) mode='';
-    if(mode==='hero-triptych' && (n<4 || (n-1)%3!==0)) mode='';
-    if(!mode) mode=n===1?'single':n===2?'pair':n===3?'trio':n>3?'masonry':'none';
-    if(mode==='duo-triptych'){
-      media=`<div class="story-duo">${shots.slice(0,2).map((p,k)=>btn(p,k)).join('')}</div>
-        <div class="story-triptych">${shots.slice(2).map((p,k)=>btn(p,k+2)).join('')}</div>`;
-    }else if(mode==='hero-quad'){
-      media=btn(shots[0],0,'story-hero')+`<div class="story-gallery" data-mode="${n-1===4?'quad':(n-1===2?'pair':'trio')}">${shots.slice(1).map((p,k)=>btn(p,k+1)).join('')}</div>`;
-    }else if(mode==='hero-columns'){
-      media=btn(shots[0],0,'story-hero')+`<div class="story-columns">
-        <div class="masonry-col col-narrow">${shots.slice(1,5).map((p,k)=>btn(p,k+1)).join('')}</div>
-        <div class="masonry-col col-wide">${shots.slice(5).map((p,k)=>btn(p,k+5)).join('')}</div>
-      </div>`;
-    }else if(mode==='hero-triptych'){
-      media=btn(shots[0],0,'story-hero')+`<div class="story-triptych">${shots.slice(1).map((p,k)=>btn(p,k+1)).join('')}</div>`;
-    }else if(mode==='masonry'){
-      media=`<div class="story-masonry">${shots.map((p,k)=>btn(p,k)).join('')}</div>`;
-    }else if(mode!=='none'){
-      media=`<div class="story-gallery" data-mode="${mode}">${shots.map((p,k)=>btn(p,k)).join('')}</div>`;
-    }else{
-      media=`<div class="tl-art" style="background:${storyArt[i%4]};position:relative;overflow:hidden">
-        <svg width="100%" height="100%" viewBox="0 0 300 76" preserveAspectRatio="xMidYMid slice" fill="none" opacity=".5">
-          <circle cx="42" cy="60" r="34" fill="#FFF6E8" opacity=".35"/>
-          <circle cx="250" cy="20" r="24" fill="#FFF6E8" opacity=".28"/>
-          <path d="M0 62 Q60 42 120 60 T300 52" stroke="#FFF6E8" stroke-width="1.5" opacity=".7"/>
-          <path d="M150 56c-8-12-2-24 8-30 2 12 8 20 8 30" stroke="#FFF6E8" stroke-width="1.4"/>
-        </svg>
-      </div>`;
-    }
-    return `<article class="tl-item" style="--hero-focus:${esc(it.focus||'50%')}">
-      <div class="tl-head"><span class="tl-date">${esc(it.date)}</span><span class="tl-no">${String(i+1).padStart(2,'0')}</span></div>
-      <h3 class="tl-title">${esc(it.title)}</h3>
+    const s=[...fixed,...local], n=s.length, title=it.title.replace(/\s+/g,'');
+    const layout=['veil','white','pink','stay','red'][i]||'white';
+    /* ★ 照片仅作静态展示：用 figure 而非 button，不带 data-lb，不响应点击放大 */
+    const im=p=>`<img src="${esc(p.src)}" alt="${esc(CONFIG.groom)}与${esc(CONFIG.bride)} · ${esc(title)}" loading="lazy">`;
+    const fig=(p,cls='',cap='')=>`<figure class="story-photo ${cls}">
+      ${im(p)}
+      ${cap?`<figcaption>${cap}</figcaption>`:''}
+      ${p.id?`<span class="story-del" data-del="${esc(p.id)}" role="button" tabindex="0" aria-label="删除这张照片">×</span>`:''}
+    </figure>`;
+    const group=(arr,cls='')=>arr.map(p=>fig(p,cls)).join('');
+    const extra=n>6?`<div class="a-extra">${group(s.slice(6))}</div>`:'';
+    const head=`<div class="a-head">
+      <div class="ch-k">${esc(it.date)}</div>
+      <div class="ch-t">${esc(it.title)}</div>
       <p class="tl-text">${esc(it.text)}</p>
-      ${it.sub?`<p class="tl-sub">${esc(it.sub)}</p>`:''}
-      ${media}
-    </article>`;
+      <p class="tl-sub">${esc(it.sub)}</p>
+    </div>`;
+    let body='';
+    if(layout==='veil'){
+      /* 初见：轻纱四帧，2×2 错落铺满，删去单人指镜头照 */
+      body=`${head}
+        <div class="a-vnote">惊鸿一瞥 · 轻纱如雾</div>
+        <div class="a-veil-grid">
+          ${s[0]?fig(s[0],'a-v1','壹 · 初见'):''}
+          ${s[1]?fig(s[1],'a-v2'):''}
+          ${s[2]?fig(s[2],'a-v3'):''}
+          ${s[3]?fig(s[3],'a-v4','贰 · 相望'):''}
+        </div>${extra}`;
+    }else if(layout==='white'){
+      /* 相知：主图独立，右上横图下方叠放原左下小图（按箭头），末两图双联铺满 */
+      body=`${head}<div class="a-seal" aria-hidden="true">知</div>
+        ${s[0]?fig(s[0],'a-mount'):''}
+        ${s.length>1?`<div class="a-duo-stack">
+          <div class="a-duo-left">${group(s.slice(1,2))}</div>
+          <div class="a-duo-right">${group(s.slice(2,4))}</div>
+        </div>`:''}
+        ${s.length>4?`<div class="a-pair-even">${group(s.slice(4,6))}</div>`:''}
+        ${extra}`;
+    }else if(layout==='pink'){
+      const caps=['青梅戏语','携手同游','岁岁欢愉'];
+      body=`${head}
+        ${s.length?`<div class="a-cards">${s.slice(0,3).map((p,k)=>fig(p,'',caps[k]||'')).join('')}</div>`:''}
+        ${s.length>3?`<div class="a-mini">${s.slice(3,6).map((p,k)=>fig(p,'',['花间','回眸','罗裙'][k]||'')).join('')}</div>`:''}
+        ${extra}`;
+    }else if(layout==='stay'){
+      /* 相守：右上换花帽照，左下特写上移叠放其下（按箭头），古典题句补白 */
+      body=`${head}
+        <div class="a-scale">2021 &nbsp;·&nbsp; 四 时 &nbsp;·&nbsp; 2027</div>
+        ${s[0]?fig(s[0],'a-stay-main'):''}
+        <div class="a-stay-stack">
+          <div class="a-stay-left">${s[1]?fig(s[1],'a-stay-v'):''}
+            <div class="a-poem">结发为夫妻<br>恩爱两不疑</div></div>
+          <div class="a-stay-right">${group(s.slice(2,4))}</div>
+        </div>
+        ${s.length>4?`<div class="a-stay-bottom">${s[4]?fig(s[4],'a-stay-v'):''}
+          <div class="a-stay-tail">${s[5]?fig(s[5],'a-stay-h'):''}
+            <div class="a-poem a-poem-r">朝暮与年岁<br>并往共至光深处</div></div></div>`:''}
+        ${extra}`;
+    }else{
+      /* 成礼：主图与左下揭盖头照互换，右侧两横图上下叠放（按箭头）
+         左栏下方标签：红底 + 墨黑毛笔字金描边，标题 tagTitle + 内容 tagText（字数多时自动缩字号） */
+      const tn=it.tagTitle?Array.from(String(it.tagTitle)).length:0;
+      body=`${head}<div class="a-bigxi" aria-hidden="true">囍</div>
+        ${s[0]?fig(s[0],'a-red-frame'):''}
+        <div class="a-red-bottom">
+          <div class="a-red-left">${s[1]?fig(s[1],'a-red-v'):''}${(it.tagTitle||it.tagText)?`<div class="a-red-tag${tn>8?' t-xs':tn>4?' t-sm':''}">${it.tagTitle?`<div class="a-red-tag-t">${esc(it.tagTitle)}</div>`:''}${it.tagTitle&&it.tagText?'<div class="a-red-tag-line"></div>':''}${it.tagText?`<div class="a-red-tag-c">${esc(it.tagText)}</div>`:''}</div>`:''}</div>
+          <div class="a-red-right">${group(s.slice(2,4))}</div>
+        </div>
+        ${s.length>4?`<div class="a-red-trio pair">${group(s.slice(4,6))}</div>`:''}
+        ${extra}
+        <div class="a-red-end">囍 成 · 百 年 好 合</div>`;
+    }
+    return `<article class="tl-item a-chap a-${layout}">${body}</article>`;
   }).join('');
 }
 
@@ -349,7 +375,7 @@ function artSVG(a,idx){
   const video=$('#wVideo'), fallback=$('#filmFallback'), cover=$('#playCover'), loading=$('#filmLoading'), note=$('#filmNote');
   // ★ 可替换素材：微电影路径直接读取 index.html 中 <video id="wVideo" src="..."> 的 src
   const videoSrc=(video.getAttribute('src')||'').trim();
-  const poster=EMBEDDED_PHOTOS['p022-3']||'';
+  const poster=EMBEDDED_PHOTOS['p022-3']||(CONFIG.story[4]&&CONFIG.story[4].photos[0])||'';
   if(poster){
     cover.style.backgroundImage=`linear-gradient(180deg,rgba(40,26,22,.14),rgba(40,26,22,.6)),url("${poster}")`;
   }
@@ -470,6 +496,32 @@ $('#copyBtn').addEventListener('click',async()=>{
     ta.select(); document.execCommand('copy'); ta.remove(); toast('地址已复制');
   }
 });
+/* 电话弹框：点「拨打」才显示号码，页面本身不出现具体手机号 */
+const callModal=$('#callModal');
+let currentCallNum='';
+function closeCall(){ callModal.classList.remove('on'); callModal.setAttribute('aria-hidden','true'); }
+$$('.cc-call').forEach(b=>b.addEventListener('click',()=>{
+  const isGroom=b.dataset.call==='groom';
+  const who=isGroom?'新郎':'新娘';
+  const num=isGroom?gp:bp;
+  if(!num){ toast('电话尚未设置'); return; }
+  currentCallNum=num;
+  $('#callModalTitle').textContent=who+'电话：';
+  $('#callModalNum').textContent=num;
+  $('#callModalDial').href='tel:'+num;
+  callModal.classList.add('on'); callModal.setAttribute('aria-hidden','false');
+}));
+$$('#callModal [data-close]').forEach(el=>el.addEventListener('click',closeCall));
+addEventListener('keydown',e=>{ if(e.key==='Escape' && callModal.classList.contains('on')) closeCall(); });
+$('#callModalCopy').addEventListener('click',async()=>{
+  if(!currentCallNum) return;
+  try{ await navigator.clipboard.writeText(currentCallNum); }
+  catch(e){
+    const ta=document.createElement('textarea'); ta.value=currentCallNum; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  toast('号码已复制');
+});
 
 /* ============================================================
    11. 回执 & 祝福墙
@@ -495,6 +547,7 @@ function renderWish(){
     `<div class="wish"><time>${esc(w.d)}</time><b>${esc(w.n)}</b><p>${esc(w.t)}</p></div>`).join('');
 }
 renderWish();
+
 $('#wishSend').addEventListener('click',()=>{
   const n=$('#wishName').value.trim()||'一位亲友', t=$('#wishText').value.trim();
   if(!t){ toast('写下一句祝福吧'); return; }
@@ -584,7 +637,7 @@ $('#musicBtn').addEventListener('click',()=>{
 const AutoScroll=(()=>{
   const btn=$('#scrollBtn');
   const reduce=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SPEED=22; // 像素/秒，舒缓阅读速度
+  const SPEED=60; // 像素/秒，舒缓阅读速度
   let enabled=!reduce, holding=false, releaseTimer=null, started=false, acc=0, last=performance.now();
   function sync(){
     btn.classList.toggle('on',enabled);
@@ -653,6 +706,7 @@ $$('#dots i').forEach(d=>d.addEventListener('click',()=>{
 }));
 
 function observeReveal(){
+  if(!('IntersectionObserver' in window)){ $$('.reveal').forEach(el=>el.classList.add('in')); return; }
   const io=new IntersectionObserver(es=>{
     es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
   },{threshold:.12});

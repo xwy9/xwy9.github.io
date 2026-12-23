@@ -7,20 +7,6 @@
 <title>卫府大囍 · 婚礼请柬</title>
 <link rel="stylesheet" href="css/style.css">
 
-  <!-- HTML -->
-  <!-- Open Graph -->
-  <meta property="og:title" content="卫玉慧❤️徐卫钰婚礼" />
-  <meta property="og:description" content="诚邀您见证我们的幸福时刻" />
-  <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://xwy9.github.io/assets/img/share.png" />
-  <meta property="og:image:width" content="600" />
-  <meta property="og:image:height" content="600" />
-  <meta property="og:url" content="https://xwy9.github.io" />
-
-  <!-- Other -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#A8232A" />
-
 </head>
 <body data-theme="cn">
 
@@ -93,7 +79,7 @@
         <div class="cover-main">卫府大囍</div>
         <div class="cover-line">良辰已定 · 吉日待访</div>
         <div class="divider"><i></i><b></b><i></i></div>
-        <div class="names-row"><span class="nm" id="cGroom">新郎：卫玉慧</span><span class="amp">&amp;</span><span class="nm" id="cBride">新娘：徐卫钰</span></div>
+        <div class="names-row"><span class="nm" id="cGroom"><em>新郎：</em>卫玉慧</span><span class="amp">&amp;</span><span class="nm" id="cBride"><em>新娘：</em>徐卫钰</span></div>
         <div class="cover-date" id="cDate">2027年01月31日（周日）</div>
         <div class="cover-lunar" id="cLunar">农历 腊月二十四</div>
       </div>
@@ -114,19 +100,26 @@
         </div>
         <div style="text-align:right"><span class="stamp">卫府<br>大囍</span></div>
       </div>
-      <div class="divider reveal" style="margin-top:32px"><i></i><b></b><i></i></div>
+      <div class="divider reveal" style="margin-top:12px"><i></i><b></b><i></i></div>
       <div class="sect-tag reveal">COUNTDOWN TO US</div>
       <div class="countdown reveal" id="countdown"></div>
       <div class="cd-note reveal">距 离 我 们 的 良 辰</div>
       <div class="wedding-calendar reveal" id="weddingCalendar" aria-label="2027年1月良辰日历"></div>
     </section>
 
-    <!-- 我们的故事 -->
+    <!-- 我们的故事
+         ★★★ 替换照片方式 ★★★
+         1. 把新照片按「主题-序号」放进 assets/img/：
+            初见-01~04、相知-01~06、热恋-01~06、相守-01~06、成礼-01~06（WebP，原比例，不裁脸）。
+         2. 打开 js/config.js，改 CONFIG.story[i].photos 的文件名与顺序（第 1 张为主图）。
+         3. 保存刷新即可生效；本页与样式均无需修改。
+    -->
     <section id="story" data-nav="故事">
       <div class="sect-tag reveal">OUR STORY</div>
       <h2 class="sect-title reveal">我 们 的 故 事</h2>
       <div class="sect-en reveal">FROM HELLO TO FOREVER</div>
       <div class="divider reveal"><i></i><b></b><i></i></div>
+      <div class="story-epigraph reveal">「 愿得一心人，白头不相离 」</div>
       <div class="timeline" id="timeline"></div>
       <!-- ★ 已禁用照片详情：照片仅作静态展示，不再支持点击放大 / 左右滑动查看 -->
     </section>
@@ -215,9 +208,30 @@
     <!-- 落款 -->
     <section id="ending" data-nav="落款">
       <div class="end-seal reveal">囍</div>
-      <div class="end-text reveal">敬 备 囍 筵 &nbsp;·&nbsp; 恭 候 台 驾</div>
+      <div class="end-text reveal">敬 备 囍 筵 &nbsp;·&nbsp; 恭 候 大 驾</div>
       <div class="end-small reveal" id="endSign"></div>
-      <div class="divider reveal" style="margin-top:30px"><i></i><b></b><i></i></div>
+      <div class="divider reveal" style="margin-top:12px"><i></i><b></b><i></i></div>
+
+      <!-- 新郎新娘联系方式：页面不展示具体号码，点击「拨打」弹出号码确认框 -->
+      <div class="contact-block reveal">
+        <div class="contact-eyebrow">CONTACT US &nbsp;·&nbsp; 喜讯相询</div>
+        <div class="contact-title">执 手 相 邀</div>
+        <div class="contact-sub">行程有问，随时联我们</div>
+        <div class="contact-cards">
+          <div class="contact-card">
+            <div class="cc-role">新 郎</div>
+            <div class="cc-name" id="cContactGroom">卫玉慧</div>
+            <button class="cc-call" data-call="groom" aria-label="拨打新郎电话">拨 打 电 话</button>
+          </div>
+          <div class="contact-knot" aria-hidden="true">囍</div>
+          <div class="contact-card">
+            <div class="cc-role">新 娘</div>
+            <div class="cc-name" id="cContactBride">徐卫钰</div>
+            <button class="cc-call" data-call="bride" aria-label="拨打新娘电话">拨 打 电 话</button>
+          </div>
+        </div>
+        <div class="contact-note">轻点「拨打」查看联系电话</div>
+      </div>
     </section>
 
   </main>
@@ -227,6 +241,21 @@
 <div id="dots"></div>
 <!-- 照片灯箱已移除：所有照片不允许点开看详情 -->
 <div id="toast"></div>
+
+<!-- 电话弹框：页面不展示号码，点「拨打」后弹出 -->
+<div id="callModal" class="call-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="callModalTitle">
+  <div class="call-mask" data-close></div>
+  <div class="call-sheet">
+    <div class="call-seal" aria-hidden="true">囍</div>
+    <div class="call-title" id="callModalTitle">新郎电话</div>
+    <div class="call-num" id="callModalNum"></div>
+    <div class="call-actions">
+      <a class="call-go" id="callModalDial" href="tel:">立 即 拨 打</a>
+      <button class="call-copy" id="callModalCopy">复 制 号 码</button>
+    </div>
+    <button class="call-close" data-close aria-label="关闭">×</button>
+  </div>
+</div>
 
 <!-- ============================================================
      脚本：按依赖顺序加载（数据 → 配置 → 主逻辑），不可调换
