@@ -375,6 +375,7 @@ function artSVG(a,idx){
   const video=$('#wVideo'), fallback=$('#filmFallback'), cover=$('#playCover'), loading=$('#filmLoading'), note=$('#filmNote');
   // ★ 可替换素材：微电影路径直接读取 index.html 中 <video id="wVideo" src="..."> 的 src
   const videoSrc=(video.getAttribute('src')||'').trim();
+  const isLocalFile = location.protocol === 'file:';
   const poster=EMBEDDED_PHOTOS['p022-3']||(CONFIG.story[4]&&CONFIG.story[4].photos[0])||'';
   if(poster){
     cover.style.backgroundImage=`linear-gradient(180deg,rgba(40,26,22,.14),rgba(40,26,22,.6)),url("${poster}")`;
@@ -382,11 +383,12 @@ function artSVG(a,idx){
   const slides = ART.slice(0,5);
   fallback.innerHTML = slides.map((a,i)=>
     `<div class="film-slide${i===0?' on':''}" style="background-image:url('data:image/svg+xml;utf8,${encodeURIComponent(artSVG(a,90+i))}')"></div>`).join('');
-  let cur=0, timer=null, videoStarted=false;
+  let cur=0, timer=null, videoStarted=false, warmed=false, blobTried=false, failed=false;
   function fmtDur(sec){
     const m=Math.floor(sec/60), s=Math.round(sec%60);
     return m+':'+String(s).padStart(2,'0');
   }
+  function setLoading(txt){ const t=loading.querySelector('span'); if(t) t.textContent=txt; }
   function startSlides(){
     fallback.style.display='block';
     if(timer) return;
@@ -402,69 +404,75 @@ function artSVG(a,idx){
     note.textContent='照片电影轮播中 · 轻点可返回重看';
     if(msg) toast(msg);
   }
+  function fail(msg){
+    if(failed) return; failed=true; blobTried=true;
+    useFallback(msg);
+  }
+  function showPlayHint(){
+    loading.classList.remove('on');
+    note.textContent='请点击播放键观看微电影 · 支持全屏';
+  }
+  /* 兜底：个别 iOS / 微信环境原生流式播放失败时，整段取回为本地 Blob 再播放（带进度 %） */
+  function loadBlob(){
+    if(blobTried || isLocalFile || !window.fetch){ fail('视频未能加载，已切换照片电影'); return; }
+    blobTried=true;
+    loading.classList.add('on'); setLoading('影 片 加 载 中');
+    fetch(videoSrc,{credentials:'same-origin'})
+      .then(res=>{
+        if(!res.ok) throw new Error('HTTP '+res.status);
+        const total=+res.headers.get('Content-Length')||0;
+        if(!res.body||!res.body.getReader) return res.blob();
+        const reader=res.body.getReader(), chunks=[]; let got=0;
+        return (function pump(){
+          return reader.read().then(({done,value})=>{
+            if(done) return new Blob(chunks,{type:'video/mp4'});
+            chunks.push(value); got+=value.length;
+            if(total) setLoading('影 片 加 载 中 '+Math.min(99,Math.round(got/total*100))+'%');
+            return pump();
+          });
+        })();
+      })
+      .then(blob=>{
+        if(failed) return;
+        setLoading('影 片 加 载 中');
+        video.src=URL.createObjectURL(blob); video.load();
+        const p=video.play();
+        if(p&&p.catch) p.catch(showPlayHint);
+      })
+      .catch(()=> fail('视频未能加载，已切换照片电影'));
+  }
+  /* 启封后后台预加载：进入请柬的同时开始拉视频，滚到微电影点播放时基本就绪
+     （video 保持 preload="none"，所以没点「开启」之前不会下载） */
+  function warmFilm(){
+    if(warmed || videoStarted || failed || !videoSrc) return;
+    warmed=true;
+    try{ video.preload='auto'; video.load(); }catch(e){}
+  }
+  /* 播放：优先原生流式播放（faststart 后边下边播）；失败再走 loadBlob 兜底 */
   function startVideo(){
     fallback.style.display='none';
     video.style.display='block';
     if(poster) video.poster=poster;
     loading.classList.add('on');
-    const loadTxt=loading.querySelector('span');
-    if(loadTxt) loadTxt.textContent='影 片 加 载 中';
-    let failed=false;
-    const fail=()=>{ if(failed) return; failed=true; useFallback('视频未能加载，已切换照片电影'); };
-    video.addEventListener('loadedmetadata',()=>{
-      if(isFinite(video.duration)) note.textContent=`微电影时长 ${fmtDur(video.duration)} · 支持全屏观看`;
-    },{once:true});
-    video.addEventListener('playing',()=>loading.classList.remove('on'),{once:true});
-    video.addEventListener('error',fail,{once:true});
-    const begin=src=>{
-      video.src=src; video.load();
-      const p=video.play();
-      if(p&&p.catch) p.catch(()=>{
-        loading.classList.remove('on');
-        note.textContent='请点击播放键观看微电影 · 支持全屏';
-        /* 浏览器拦截自动播放时保留原生控件，宾客再点一次播放键即可 */
-      });
-    };
-    if(!videoStarted){
-      videoStarted=true;
-      /* ★ 修复：本地以 file:// 双击打开时，fetch 本地文件会被浏览器拦截，
-         失败后再对同一 video 设 src+load 会卡在 NETWORK_LOADING 无法播放。
-         因此本地环境直接设置 src；线上环境仍走 fetch→Blob（兼容 iOS/微信直连失败）。 */
-      const isLocalFile = location.protocol === 'file:';
-      if(!isLocalFile && window.fetch){
-        /* 线上托管不支持 Range 分段，iOS / 微信内直连常会失败：先整段取回为本地 Blob 再播放，进度可见 */
-        fetch(videoSrc,{credentials:'same-origin'})
-          .then(res=>{
-            if(!res.ok) throw new Error('HTTP '+res.status);
-            if(!res.body||!res.body.getReader) return res.blob();
-            const total=+res.headers.get('Content-Length')||0;
-            const reader=res.body.getReader(), chunks=[]; let got=0;
-            return (function pump(){
-              return reader.read().then(({done,value})=>{
-                if(done) return new Blob(chunks,{type:'video/mp4'});
-                chunks.push(value); got+=value.length;
-                if(loadTxt&&total) loadTxt.textContent='影 片 加 载 中 '+Math.min(99,Math.round(got/total*100))+'%';
-                return pump();
-              });
-            })();
-          })
-          .then(blob=>{
-            if(failed) return;
-            if(loadTxt) loadTxt.textContent='影 片 加 载 中';
-            begin(URL.createObjectURL(blob));
-          })
-          .catch(()=>{
-            if(failed) return;
-            begin(videoSrc);
-          });
-      }else{
-        begin(videoSrc);
-      }
-    }else{
-      const p=video.play();
-      if(p&&p.catch) p.catch(()=>{ loading.classList.remove('on'); note.textContent='请点击播放键观看微动漫 · 支持全屏'; });
+    setLoading('影 片 加 载 中');
+    videoStarted=true;
+    if(video.error){ loadBlob(); return; }
+    if(!warmed){
+      warmed=true;
+      video.preload='auto';
+      if(!video.getAttribute('src')) video.src=videoSrc;
     }
+    const p=video.play();
+    if(p&&p.catch) p.catch(showPlayHint);
   }
+  video.addEventListener('loadedmetadata',()=>{
+    if(isFinite(video.duration)) note.textContent=`微电影时长 ${fmtDur(video.duration)} · 支持全屏观看`;
+  });
+  video.addEventListener('playing',()=>loading.classList.remove('on'),{once:true});
+  video.addEventListener('error',()=>{
+    if(!videoStarted || failed) return;   /* 预热阶段失败先不打断，点播放时再兜底 */
+    if(!blobTried) loadBlob(); else fail('视频未能加载，已切换照片电影');
+  });
   function playFilm(){
     cover.classList.add('hide');
     if(videoSrc) startVideo();
@@ -472,6 +480,8 @@ function artSVG(a,idx){
   }
   cover.addEventListener('click',playFilm);
   cover.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); playFilm(); } });
+  const openBtnEl=$('#openBtn');
+  if(openBtnEl) openBtnEl.addEventListener('click',warmFilm);
 })();
 
 /* ============================================================
@@ -574,6 +584,15 @@ const Music = (()=>{
   //   src 留空时自动使用内置五声音阶合成旋律（无需任何音乐文件）
   const audio=$('#bgm');
   const hasSrc=!!(audio && (audio.getAttribute('src')||'').trim());
+  // ★ 背景音乐倍速：读取 config.js 的 bgmRate（1=原速，1.5=快 50%）
+  //   preservesPitch = true：变速不变调（声音不会变尖），手机/电脑主流浏览器均支持
+  const rate=Math.min(2,Math.max(0.5,Number(CONFIG.bgmRate)||1));
+  function applyRate(){
+    if(!audio) return;
+    audio.preservesPitch=true; audio.webkitPreservesPitch=true; audio.mozPreservesPitch=true;
+    audio.playbackRate=rate;
+  }
+  applyRate();
   let ctx=null, timer=null, on=false, synthOn=false;
   // 宫 商 角 徵 羽（C D E G A），柔和正弦 + 泛音，模拟古筝/风铃
   const scale=[523.25,587.33,659.25,783.99,880.00,783.99,659.25,587.33,
@@ -602,7 +621,7 @@ const Music = (()=>{
   return {
     play(){
       on=true;
-      if(hasSrc){ audio.play().catch(()=>startSynth()); }
+      if(hasSrc){ applyRate(); audio.play().catch(()=>startSynth()); }
       else startSynth();
       $('#musicBtn').classList.add('spin');
     },

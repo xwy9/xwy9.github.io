@@ -14,10 +14,14 @@
      ★★★ 可替换素材（一）：背景音乐 ★★★
      替换方法：把音乐文件放进 assets/music/ 目录，
      再把下方 <audio> 的 src 改成：assets/music/你的音乐.mp3
-     当前留空 = 使用网页内置合成旋律（原稿默认，无需任何文件）。
+     当前：assets/music/ai.mp3（已压为 128kbps · 约 4.9MB，原 320kbps 12MB）
+     ★ 加载优化：preload="none" —— 打开链接不下载音乐，
+       点「开启」那一刻才加载播放（省掉 12MB 与首屏抢带宽）。
+     ★ 倍速：在 js/config.js 的 bgmRate 调整（当前 1.5 倍速，保调不变尖）。
+     留空 src = 使用网页内置合成旋律。
      支持格式：mp3 / m4a / ogg / wav
      ============================================================ -->
-<audio id="bgm" src="assets/music/ai.mp3" loop preload="auto"></audio>
+<audio id="bgm" src="assets/music/ai.mp3" loop preload="none"></audio>
 
 <div id="phone">
 <!-- 动态背景 -->
@@ -135,7 +139,11 @@
           <!-- ============================================================
      ★★★ 可替换素材（二）：微电影 ★★★
      替换方法：把视频文件放进 assets/video/ 目录，再改下方 <video> 的 src。
-     当前默认：assets/video/wedding.mp4（已放入现有视频）
+     当前默认：assets/video/wedding.mp4（已压为 720p · 约 8.0MB，原 24MB；
+               已做 faststart：moov 索引前置，可边下边播）
+     ★ 加载优化：preload="none" 打开链接不抢带宽；
+       点「开启」进入请柬后，后台自动开始预加载；
+       点播放优先原生流式播放（边下边播），失败再整段取回兜底。
      留空 src  = 自动播放由故事照片生成的「照片电影」轮播。
      支持格式：mp4（H.264 推荐）/ webm
      ============================================================ -->
