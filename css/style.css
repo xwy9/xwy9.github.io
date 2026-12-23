@@ -27,6 +27,7 @@
   --title:#8E1F25;
   --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
   --sans:"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  --drift:40px;                       /* 花瓣水平漂移默认值（JS 按每片随机覆盖；与 @keyframes fall 的兜底一致） */
 }
 body[data-theme="west"]{
   --red:#B98A86; --red-deep:#8E625E; --red-soft:#D9ABA6;
@@ -42,7 +43,7 @@ body[data-theme="west"]{
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%}
 body{
-  font-family:var(--sans);
+  font-family:var(--sans),sans-serif;
   color:var(--ink);
   background:#2A211D;
   overflow-x:hidden;

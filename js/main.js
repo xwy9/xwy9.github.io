@@ -31,18 +31,30 @@ const fmt = n => String(n).padStart(2,'0');
    3. 动态背景：花瓣 / 金粉 / 星光
    ============================================================ */
 (function particles(){
-  const box=$('#particles'); let html='';
+  const box=$('#particles'); if(!box) return;
+  const frag=document.createDocumentFragment();
   for(let i=0;i<22;i++){
-    const left=Math.random()*100, dur=9+Math.random()*11, delay=-Math.random()*20;
-    const drift=(Math.random()*160-80)|0, size=(9+Math.random()*9)|0;
-    html+=`<span class="petal${i%3===0?' alt':''}" style="left:${left}%;width:${size}px;height:${size}px;
-      animation-duration:${dur}s;animation-delay:${delay}s;--drift:${drift}px"></span>`;
+    const el=document.createElement('span');
+    el.className='petal'+(i%3===0?' alt':'');
+    const size=(9+Math.random()*9)|0;
+    el.style.left=(Math.random()*100)+'%';
+    el.style.width=size+'px';
+    el.style.height=size+'px';
+    el.style.animationDuration=(9+Math.random()*11)+'s';
+    el.style.animationDelay=(-Math.random()*20)+'s';
+    el.style.setProperty('--drift',((Math.random()*160-80)|0)+'px');
+    frag.appendChild(el);
   }
   for(let i=0;i<16;i++){
-    html+=`<span class="spark" style="left:${Math.random()*100}%;top:${Math.random()*100}%;
-      animation-delay:${-Math.random()*4}s;animation-duration:${3+Math.random()*3}s"></span>`;
+    const el=document.createElement('span');
+    el.className='spark';
+    el.style.left=(Math.random()*100)+'%';
+    el.style.top=(Math.random()*100)+'%';
+    el.style.animationDelay=(-Math.random()*4)+'s';
+    el.style.animationDuration=(3+Math.random()*3)+'s';
+    frag.appendChild(el);
   }
-  box.innerHTML=html;
+  box.appendChild(frag);
 })();
 
 /* ============================================================
@@ -373,6 +385,9 @@ function artSVG(a,idx){
    ============================================================ */
 (function film(){
   const video=$('#wVideo'), fallback=$('#filmFallback'), cover=$('#playCover'), loading=$('#filmLoading'), note=$('#filmNote');
+  // iOS / 微信 / QQ 浏览器：允许行内播放、禁止自动全屏（非标准前缀属性，用 JS 补上，避免 HTML 校验告警）
+  video.setAttribute('webkit-playsinline','');
+  video.setAttribute('x5-playsinline','');
   // ★ 可替换素材：微电影路径直接读取 index.html 中 <video id="wVideo" src="..."> 的 src
   const videoSrc=(video.getAttribute('src')||'').trim();
   const isLocalFile = location.protocol === 'file:';

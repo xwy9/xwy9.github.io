@@ -147,7 +147,7 @@
      留空 src  = 自动播放由故事照片生成的「照片电影」轮播。
      支持格式：mp4（H.264 推荐）/ webm
      ============================================================ -->
-<video id="wVideo" src="assets/video/wedding.mp4" playsinline webkit-playsinline x5-playsinline loop controls preload="none"></video>
+<video id="wVideo" src="assets/video/wedding.mp4" playsinline loop controls preload="none"></video>
           <div id="filmFallback"></div>
           <div class="play-cover" id="playCover" role="button" tabindex="0" aria-label="播放微动漫">
             <div class="play-btn">▶</div>
@@ -205,8 +205,8 @@
         </div>
         <div class="rsvp-thanks" id="rsvpThanks"></div>
         <div class="wish-form">
-          <input id="wishName" maxlength="10" placeholder="您的称呼">
-          <textarea id="wishText" rows="2" maxlength="60" placeholder="留下一句祝福吧…"></textarea>
+          <input id="wishName" maxlength="10" placeholder="您的称呼" aria-label="您的称呼">
+          <textarea id="wishText" rows="2" maxlength="60" placeholder="留下一句祝福吧…" aria-label="留下一句祝福"></textarea>
           <button id="wishSend">送 出 祝 福</button>
         </div>
         <div class="wish-list" id="wishList"></div>
