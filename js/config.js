@@ -16,11 +16,18 @@
    ============================================================ */
 
 const CONFIG = {
+  // ★ 云服务（WorkBuddy 云服务 publicConfig）：祝福墙留言保存到云端，所有访客共享可见
+  //   以下均为可公开的前端配置（浏览器里本来就能看到），不要在此放任何私钥
+  cloud: {
+    endpoint: "https://wedding-invitation-22860.app.workbuddy.host",
+    oauthRelayBaseUrl: "https://www.workbuddy.cn/v2/as/genie-baas/oauth",
+    publishableKey: "wbpk_mOxAIXTxM7643KJHyLtYCh_542XnuopWsu35hDrfyArMl91pxl9K4nq"
+  },
   groom: "卫玉慧",                   // 新郎名字
   bride: "徐卫钰",                   // 新娘名字
   groomPhone: "15210011497",         // 新郎联系电话（仅弹框展示，页面不显示号码）
   bridePhone: "18767538540",         // 新娘联系电话（仅弹框展示，页面不显示号码）
-  bgmRate: 1.5,                      // ★ 背景音乐倍速：1=原速，1.5=快 50%（约 5:06 → 3:24）；可填 0.5~2
+  bgmRate: 1.4,                      // ★ 背景音乐倍速：1=原速，1.5=快 50%（约 5:06 → 3:24）；可填 0.5~2
   family: "卫府",                    // 主题府名
   date: "2027-01-31T00:00:00",       // 婚期（用于倒计时；具体开席时间待补充）
   dateText: "2027年01月31日（周日）",

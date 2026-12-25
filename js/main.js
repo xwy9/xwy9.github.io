@@ -33,7 +33,8 @@ const fmt = n => String(n).padStart(2,'0');
 (function particles(){
   const box=$('#particles'); if(!box) return;
   const frag=document.createDocumentFragment();
-  for(let i=0;i<22;i++){
+  /* ① 轻盈小花瓣：只做背景氛围，不带字（30 片，尺寸 9~18px，沿用原来的旋转飘落） */
+  for(let i=0;i<30;i++){
     const el=document.createElement('span');
     el.className='petal'+(i%3===0?' alt':'');
     const size=(9+Math.random()*9)|0;
@@ -45,7 +46,30 @@ const fmt = n => String(n).padStart(2,'0');
     el.style.setProperty('--drift',((Math.random()*160-80)|0)+'px');
     frag.appendChild(el);
   }
-  for(let i=0;i<16;i++){
+  /* ② 题字花瓣：稀疏 6 片，每片一个字，细楷小字，轻轻摆动不倒置
+     ★ 改字：改 PETAL_TEXT（例如 "百年好合"）；改 WORD_PETAL_COUNT 控制题字花瓣密度（建议 4~8） */
+  const PETAL_TEXT='卫府大喜';
+  const WORD_PETAL_COUNT=6;
+  const chars=Array.from(PETAL_TEXT);
+  const bag=[];
+  for(let i=0;i<WORD_PETAL_COUNT;i++) bag.push(chars[i%chars.length]);
+  for(let i=bag.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [bag[i],bag[j]]=[bag[j],bag[i]]; }
+  for(let i=0;i<WORD_PETAL_COUNT;i++){
+    const el=document.createElement('span');
+    el.className='petal-say';
+    const w=(20+Math.random()*4)|0, h=(27+Math.random()*6)|0;
+    el.style.left=(6+Math.random()*88)+'%';
+    el.style.width=w+'px';
+    el.style.height=h+'px';
+    el.style.fontSize=Math.round(w*0.62)+'px';
+    el.textContent=bag[i];
+    el.style.animationDuration=(16+Math.random()*8)+'s';
+    el.style.animationDelay=(-Math.random()*24)+'s';
+    el.style.setProperty('--drift',((Math.random()*120-60)|0)+'px');
+    frag.appendChild(el);
+  }
+  /* ③ 金粉：22 个微光点 */
+  for(let i=0;i<22;i++){
     const el=document.createElement('span');
     el.className='spark';
     el.style.left=(Math.random()*100)+'%';
@@ -562,25 +586,110 @@ $$('.rsvp-btns button').forEach(b=>b.addEventListener('click',()=>{
 }));
 renderRSVP();
 
+/* ---------- 祝福墙：云端数据库（WorkBuddy 云服务 · 表 wishes） ----------
+   · 云服务配置在 js/config.js 的 CONFIG.cloud（publicConfig）
+   · SDK 按需动态加载：不阻塞页面主体；加载失败/断网时回退显示默认祝福并给出提示
+   · 表 wishes：id / name / text / created_at；公开只读 + 任何访客可提交（无需登录） */
 const DEFAULT_WISH=[
   {n:'家人',t:'愿你们岁岁常欢愉，年年皆胜意。',d:'已送达'},
   {n:'同事',t:'新婚大囍，百年好合！',d:'已送达'}
 ];
-function renderWish(){
-  const list=store.get('wishes',DEFAULT_WISH);
-  $('#wishList').innerHTML=list.slice(0,12).map(w=>
-    `<div class="wish"><time>${esc(w.d)}</time><b>${esc(w.n)}</b><p>${esc(w.t)}</p></div>`).join('');
+const WISH_LIMIT=12;
+const CLOUD_SDK_URL='https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js';
+let cloudPromise=null;
+function getCloud(){
+  if(cloudPromise) return cloudPromise;
+  cloudPromise=new Promise((resolve,reject)=>{
+    const cfg=CONFIG.cloud||{};
+    const init=()=>{
+      try{
+        if(!window.WorkBuddyCloud || !WorkBuddyCloud.createWorkBuddyCloud) return reject(new Error('cloud sdk unavailable'));
+        resolve(WorkBuddyCloud.createWorkBuddyCloud({
+          endpoint: cfg.endpoint,
+          oauthRelayBaseUrl: cfg.oauthRelayBaseUrl,
+          publishableKey: cfg.publishableKey
+        }));
+      }catch(e){ reject(e); }
+    };
+    if(!cfg.endpoint || !cfg.publishableKey) return reject(new Error('cloud config missing'));
+    if(window.WorkBuddyCloud) return init();
+    const sc=document.createElement('script');
+    sc.src=CLOUD_SDK_URL; sc.async=true; sc.onload=init;
+    sc.onerror=()=>reject(new Error('cloud sdk load failed'));
+    document.head.appendChild(sc);
+  });
+  cloudPromise.catch(()=>{ cloudPromise=null; });   /* 失败后允许下次操作重试 */
+  return cloudPromise;
 }
-renderWish();
+function wishDate(iso){
+  const d=new Date(iso); if(isNaN(d)) return '';
+  const now=new Date();
+  const same = d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth() && d.getDate()===now.getDate();
+  return same ? '今天' : fmt(d.getMonth()+1)+'-'+fmt(d.getDate());
+}
+function wishItemHTML(n,t,d){
+  return `<div class="wish"><time>${esc(d)}</time><b>${esc(n)}</b><p>${esc(t)}</p></div>`;
+}
+function renderWishDefaults(){
+  const box=$('#wishList'); if(!box) return;
+  box.innerHTML=DEFAULT_WISH.map(w=>wishItemHTML(w.n,w.t,w.d)).join('');
+}
+function renderWishList(list){
+  const box=$('#wishList'); if(!box) return;
+  if(!list || !list.length){ renderWishDefaults(); return; }
+  box.innerHTML=list.slice(0,WISH_LIMIT).map(w=>wishItemHTML(w.name,w.text,wishDate(w.created_at))).join('');
+}
+function wishErrorMsg(e,fallback){
+  const code=e && (e.code || (e.error && e.error.code));
+  if(code==='23514') return '称呼或祝福内容太长了，请缩短一点';
+  if(code==='42501') return '祝福墙暂时受限，请稍后再试';
+  return fallback;
+}
+async function loadWishes(silent){
+  const box=$('#wishList'); if(!box) return;
+  if(!box.children.length) box.textContent='祝福加载中…';
+  try{
+    const cloud=await getCloud();
+    const { data, error }=await cloud.database
+      .from('wishes')
+      .select('id,name,text,created_at')
+      .order('created_at', { ascending: false })
+      .limit(WISH_LIMIT);
+    if(error) throw error;
+    renderWishList(data||[]);
+    store.set('wishes_cache', data||[]);   /* 仅作断网时的展示缓存，不是数据源 */
+  }catch(e){
+    const cached=store.get('wishes_cache',null);
+    if(Array.isArray(cached) && cached.length) renderWishList(cached);
+    else renderWishDefaults();
+    if(!silent) toast(wishErrorMsg(e,'祝福墙暂时连不上，先显示默认祝福'));
+  }
+}
+loadWishes();
 
-$('#wishSend').addEventListener('click',()=>{
-  const n=$('#wishName').value.trim()||'一位亲友', t=$('#wishText').value.trim();
+$('#wishSend').addEventListener('click',async ()=>{
+  const btn=$('#wishSend');
+  if(btn.disabled) return;
+  const n=($('#wishName').value.trim()||'一位亲友').slice(0,10);
+  const t=$('#wishText').value.trim();
   if(!t){ toast('写下一句祝福吧'); return; }
-  const list=store.get('wishes',DEFAULT_WISH);
-  list.unshift({n,t,d:'刚刚'});
-  store.set('wishes',list.slice(0,30));
-  $('#wishText').value=''; $('#wishName').value='';
-  renderWish(); burst(6); toast('祝福已送到 ♥');
+  const label=btn.textContent;
+  btn.disabled=true; btn.textContent='送 出 中…';
+  try{
+    const cloud=await getCloud();
+    const { error }=await cloud.database
+      .from('wishes')
+      .insert({ name:n, text:t })
+      .select();
+    if(error) throw error;
+    $('#wishText').value=''; $('#wishName').value='';
+    burst(6); toast('祝福已送到 ♥');
+    await loadWishes(true);    /* 重新拉取云端列表：所有访客看到同一份祝福 */
+  }catch(e){
+    toast(wishErrorMsg(e,'祝福发送失败，请检查网络后再试'));
+  }finally{
+    btn.disabled=false; btn.textContent=label;
+  }
 });
 function burst(n){
   for(let i=0;i<n;i++){

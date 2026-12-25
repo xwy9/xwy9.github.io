@@ -86,10 +86,34 @@ button{cursor:pointer}
   90%{opacity:.6}
   100%{transform:translate3d(var(--drift,40px),112vh,0) rotate(560deg);opacity:0}
 }
+/* 题字花瓣：细长叶瓣 + 细楷小字 + 淡金细边，稀疏飘落，像随花瓣题下的一笔 */
+.petal-say{position:absolute;top:-9%;opacity:0;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(158deg,rgba(206,68,58,.66),rgba(154,32,34,.48));
+  border-radius:78% 22% 78% 22% / 62% 38% 62% 38%;
+  border:1px solid rgba(232,206,140,.52);
+  box-shadow:inset 1px 1px 3px rgba(255,246,224,.22),0 2px 6px rgba(120,55,40,.1);
+  font-family:"STKaiti","华文楷体","KaiTi","楷体",var(--serif);
+  font-weight:400;line-height:1;color:rgba(255,244,220,.92);
+  text-shadow:0 1px 2px rgba(90,20,20,.35);
+  user-select:none;-webkit-user-select:none;
+  animation:fallSay linear infinite}
+@keyframes fallSay{
+  0%{transform:translate3d(0,-10vh,0) rotate(-10deg);opacity:0}
+  12%{opacity:.62}
+  50%{transform:translate3d(calc(var(--drift,40px) * .5),52vh,0) rotate(9deg);opacity:.55}
+  88%{opacity:.42}
+  100%{transform:translate3d(var(--drift,40px),112vh,0) rotate(-8deg);opacity:0}
+}
 .spark{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--gold-light);
   box-shadow:0 0 8px 2px rgba(232,206,140,.7);animation:twinkle 4s ease-in-out infinite}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1.3)}}
 
+/* ---------- 花瓣/金粉浮层 ----------
+   独立固定层（z-index:40）：高于 #app(2) 里各章不透明底色与照片，低于顶栏(60)/侧点(55)/启封(100)/弹框(130)
+   这样五章「初见/相知/热恋/相守/成礼」背景上也能看到花瓣；pointer-events:none 不影响点击 */
+#particles{position:fixed;top:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:460px;height:100%;pointer-events:none;z-index:40;overflow:hidden}
 .cloud{position:absolute;opacity:.36;animation:drift linear infinite}
 @keyframes drift{from{transform:translateX(-30%)}to{transform:translateX(560px)}}
 
@@ -547,8 +571,8 @@ body[data-theme="west"] .map-canvas{background:#F1ECE4}
 /* 系统开启「减少动态效果」时的兜底，避免入场动画把内容永久隐藏 */
 @media (prefers-reduced-motion: reduce){
   .gate-title,.gate-sub,.gate-names,.gate-date,#openBtn,.gate-hint,.gate-seal,
-  .reveal,.ph,.petal,.spark,.cloud,.magpie{animation:none!important;opacity:1!important;transform:none!important}
-  .petal,.spark{display:none}
+  .reveal,.ph,.petal,.petal-say,.spark,.cloud,.magpie{animation:none!important;opacity:1!important;transform:none!important}
+  .petal,.petal-say,.spark{display:none}
 }
 
 /* ---------- 电话弹框（点击「拨打」后才显示号码） ---------- */
