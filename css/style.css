@@ -589,6 +589,8 @@ body[data-theme="west"] .map-canvas{background:#F1ECE4}
   display:grid;place-items:center;font-family:var(--serif);font-size:17px;border:1px solid var(--gold-light)}
 .call-title{font-family:var(--serif);font-size:16px;letter-spacing:.2em;color:var(--title)}
 .call-num{font:600 26px/1.4 Georgia,serif;letter-spacing:.04em;color:var(--ink);margin:14px 0 20px}
+/* 文字提示型联系方式（非号码）：小一号宋体，柔和换行 */
+.call-num.is-text{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.6;letter-spacing:.05em}
 .call-actions{display:flex;flex-direction:column;gap:10px;align-items:center}
 .call-go{display:block;width:100%;padding:12px 0;border-radius:26px;background:var(--red);color:#FFF6E8;
   font-family:var(--serif);font-size:13px;letter-spacing:.18em;text-decoration:none}

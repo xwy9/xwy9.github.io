@@ -556,8 +556,13 @@ $$('.cc-call').forEach(b=>b.addEventListener('click',()=>{
   if(!num){ toast('电话尚未设置'); return; }
   currentCallNum=num;
   $('#callModalTitle').textContent=who+'电话：';
-  $('#callModalNum').textContent=num;
-  $('#callModalDial').href='tel:'+num;
+  const numEl=$('#callModalNum');
+  numEl.textContent=num;
+  /* 若配置的是文字提示（如「联系新郎，新娘没时间🌹」）而非号码，则不显示拨打/复制按钮 */
+  const isPhone=/^[\d+\-\s()]{5,}$/.test(num);
+  numEl.classList.toggle('is-text',!isPhone);
+  $('.call-actions').style.display=isPhone?'':'none';
+  if(isPhone) $('#callModalDial').href='tel:'+num;
   callModal.classList.add('on'); callModal.setAttribute('aria-hidden','false');
 }));
 $$('#callModal [data-close]').forEach(el=>el.addEventListener('click',closeCall));
